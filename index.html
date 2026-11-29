@@ -933,15 +933,30 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .gd-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:6px}
 table.gm{min-width:0;width:100%} table.gm td,table.gm th{white-space:normal;padding:8px 6px} table.gm td{vertical-align:top} table.gm td small{color:var(--muted)} table.gm .chip{font-size:11.5px}
 table.gm td.gm-best{background:rgba(79,216,138,.08)!important;box-shadow:inset 0 0 0 1px rgba(79,216,138,.35)}
-.gh{display:grid;gap:12px}
-.gh-r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(170,190,225,.13)}
-.gh-b{display:grid;gap:4px;font-size:13px}
-.gh-k{display:flex;flex-wrap:wrap;gap:4px 14px}
-.gh-avg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:12px}
-.gh-l{grid-column:1/-1;display:grid;gap:2px;border-top:1px dashed rgba(170,190,225,.16);padding-top:8px;font-size:12px}
-.gh-li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:3px 0}
-.gh-li .gh-n{color:var(--muted);min-width:44px}
-@media (max-width:480px){.gh-li{grid-template-columns:auto minmax(0,1fr) auto}.gh-li>:nth-child(3){display:none}}
+/* Vàng bạn đang có (Kai 29/11/2026, theo app Tích chỉ): 4 ô tổng + thanh lãi/lỗ + lịch sử từng lần mua */
+.gt{display:grid;gap:12px}
+.gt-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gt-t{background:rgba(255,255,255,.035);border:1px solid rgba(170,190,225,.14);border-radius:10px;padding:10px 12px 12px;display:grid;gap:2px;justify-items:center;text-align:center;min-width:0}
+.gt-h{justify-self:stretch;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-align:left}
+.gt-v{font:700 22px/1.2 var(--f-disp);margin-top:6px}
+.gt-t small{font-size:11px;color:var(--muted)}
+.gt-t .gt-i{font-style:italic}
+.gt-pl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-weight:700}
+.gt-pl.pos{background:var(--good-soft);color:var(--good)}
+.gt-pl.neg{background:var(--bad-soft);color:var(--bad)}
+.gt-pl>b{margin-left:auto;margin-right:6px}
+.gt-pl.sm{padding:8px 10px;font-size:13px}
+.gt-hh{display:flex;align-items:center;gap:6px;font-weight:700;margin-top:4px}
+.gt-l{display:grid;gap:10px}
+.gt-c{background:rgba(255,255,255,.03);border:1px solid rgba(170,190,225,.14);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font-size:13px;min-width:0}
+.gt-d{display:flex;align-items:center;gap:6px;font-weight:700}
+.gt-p{display:flex;align-items:center;gap:10px}
+.gt-p .logo{width:30px;height:30px;border-radius:7px}
+.gt-p>div{display:grid;min-width:0}
+.gt-p small{font-size:11.5px}
+.gt-ln{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.gt-ln b{color:var(--ink)}
+@media (min-width:760px){.gt-g{grid-template-columns:repeat(4,1fr)}.gt-l{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
 /* ==== Chip số nổi bật (Kai 12/11/2026): xanh lá tốt → cam → đỏ → đỏ đậm tệ nhất; xanh dương, vàng, tím trung tính ==== */
 b.amt.o{color:var(--warn);background:var(--warn-soft);box-shadow:none}
 b.amt.rr{color:#fff;background:#C62B31;box-shadow:none}
@@ -2933,19 +2948,29 @@ function goldMatrix(){
   ${cheap?`<p class="note">Hôm nay <b>${esc(cheap[0].s.b)}</b> bán rẻ hơn ${esc(cheap[1].s.b)} <b>${vnd(cheap[1].sell.v-cheap[0].sell.v)}/chỉ</b>.${R.length>1?` Trong ${R.length} ngày có giá cả hai nhà, Kim Gia Bảo rẻ hơn ${kgbWin} ngày, Huy Thanh rẻ hơn ${R.length-kgbWin} ngày.`:''}</p>`:''}
   <p class="note">Giá Tr/chỉ. "Hoà vốn khi +x%": giá phải tăng chừng ấy mới bán lại không lỗ. Màu "mất": ≤ 2,5% xanh lá, ≤ 4% cam, cao hơn đỏ. Ô chéo (mua nhà này bán nhà kia) tính theo giá niêm yết; thực tế cửa hàng thường ép giá hoặc chỉ mua lại vàng của chính mình, nên hỏi trước khi bán.</p>`;
 }
-// vàng đang có: định giá theo giá mua vào của đúng nhà, lãi/lỗ và giá hoà vốn
+// vàng đang có: định giá theo giá mua vào của đúng nhà (mỗi giờ). Kai 29/11/2026: bố cục theo app Tích chỉ —
+// 4 ô tổng (chi phí, giá trị hiện tại, số lượng, số lần tích lũy) + thanh lãi/lỗ, dưới là lịch sử từng lần mua (mới nhất trước)
+const goldPL=(pl,cost,sm)=>cost?`<div class="gt-pl ${pl>=0?"pos":"neg"}${sm?" sm":""}">${ic(pl>=0?"up":"down","sm")}<span>${pl>=0?"Lãi":"Lỗ"}</span><b class="num">${(pl>=0?"+":"−")+vnd(Math.abs(pl))}</b>${chip(pcts(pl/cost,2),pl>=0?"g":"r")}</div>`:"";
 function goldHold(C){
-  const H=C.inNW.filter(a=>a.kind==='gold');
-  if(!H.length)return `<div class="empty">${ic('gem','lg')}<div><b>Chưa có vàng trong sheet Tài sản</b><p>Khi mua, ghi một dòng: tên có chữ <b>Kim Gia Bảo</b> hoặc <b>Huy Thanh</b>, Loại <b>Vàng</b>, cột <b>Số lượng</b> = số chỉ, cột <b>Vốn</b> = tổng tiền đã trả. App tự định giá theo giá mua vào của đúng nhà, mỗi giờ.</p></div></div>`;
-  // Kai 29/11/2026: mỗi nhà một khối tổng (số chỉ, giá trị, vốn, lãi/lỗ, giá trung bình); dưới logo là từng lần mua
-  return `<div class="gh">${goldBuckets(H).map(({s,P})=>{const a=P[0], q=sum(P,'qty'), cost=sum(P,'cost'), val=sum(P,'value'), now=s?goldLast(s.buy):null, avg=q&&cost?cost/q:null, pl=cost?val-cost:null, need=avg&&now?avg/now.v-1:null;
-    const L=P.length>1?[...P].sort((x,y)=>(x.buy||0)-(y.buy||0)):[];
-    return `<div class="gh-r">${logo(a)}<div class="gh-b"><b>${esc(s?s.b:a.name)}</b><span class="muted">${q?nf(q,2)+' chỉ':'chưa ghi số chỉ'}${s?' · '+esc(s.n)+(P.length>1?' · '+P.length+' lần mua':''):' · không rõ nhà nào, giá lấy ở cột D'}</span>
-      <div class="gh-k"><span>Giá trị <b class="num">${tr(val)}</b></span>${cost?`<span>Vốn <b class="num">${tr(cost)}</b></span><span class="${cls(pl)}">${trs(pl)} · ${pcts(pl/cost,1)}</span>`:''}</div>
-      ${avg&&now?`<div class="pgb"><div class="pgb-t"><span>Giá mua vào nay ${nf(now.v/1e6,2)} Tr/chỉ</span><span>hoà vốn ${nf(avg/1e6,2)} Tr/chỉ</span></div><div class="bar" style="height:6px"><i style="width:${Math.min(100,now.v/avg*100).toFixed(1)}%;background:${need>0?'var(--warn)':'var(--good)'}"></i></div></div>
-      <div class="gh-avg"><span>Giá trung bình <b class="num">${nf(avg/1e6,2)} Tr/chỉ</b></span><span class="muted">${need>0?'Giá mua vào cần tăng thêm '+pct(need,1)+' mới hoà vốn':'Đã có lãi nếu bán lại hôm nay'}</span></div>`:''}</div>
-      ${L.length?`<div class="gh-l">${L.map((p,i)=>{const pq=p.qty||0, ppl=p.cost?p.value-p.cost:null;
-        return `<div class="gh-li"><span class="gh-n">${p.buy?sdate(p.buy):'Lần '+(i+1)}</span><span>${pq?nf(pq,2)+' chỉ':'—'}${pq&&p.cost?' · '+nf(p.cost/pq/1e6,2)+' Tr/chỉ':''}</span><span class="num">vốn ${tr(p.cost)}</span>${p.cost?`<span class="${cls(ppl)}">${trs(ppl)} · ${pcts(ppl/p.cost,1)}</span>`:'<span></span>'}</div>`;}).join('')}</div>`:''}</div>`;}).join('')}</div>`;
+  const H=C.inNW.filter(a=>a.kind==="gold");
+  if(!H.length)return `<div class="empty">${ic("gem","lg")}<div><b>Chưa có vàng trong sheet Tài sản</b><p>Khi mua, ghi một dòng: tên có chữ <b>Kim Gia Bảo</b> hoặc <b>Huy Thanh</b>, Loại <b>Vàng</b>, cột <b>Số lượng</b> = số chỉ, cột <b>Vốn</b> = tổng tiền đã trả. App tự định giá theo giá mua vào của đúng nhà, mỗi giờ.</p></div></div>`;
+  const q=sum(H,"qty"), cost=sum(H,"cost"), val=sum(H,"value"), qn=x=>nf(x,Math.round(x)===x?0:2);
+  const tile=(i,t,v,a,b)=>`<div class="gt-t"><div class="gt-h">${ic(i,"sm")}<span>${t}</span></div><div class="gt-v num">${v}</div>${a?`<small class="num">${a}</small>`:""}${b?`<small class="gt-i num">${b}</small>`:""}</div>`;
+  const L=H.map((a,i)=>({a,i})).sort((x,y)=>(y.a.buy||0)-(x.a.buy||0)||y.i-x.i);
+  const ln=(i,t,v)=>`<div class="gt-ln">${ic(i,"sm")}<span>${t}: <b class="num">${v}</b></span></div>`;
+  return `<div class="gt"><div class="gt-g">
+      ${tile("wallet","Tổng chi phí",cost?tr2(cost):"—",cost?vnd(cost):"",cost&&q?"TB/chỉ: "+vnd(cost/q):"")}
+      ${tile("bank","Giá trị hiện tại",tr2(val),vnd(val),q?"TB/chỉ: "+vnd(val/q):"")}
+      ${tile("coins","Tổng số lượng",q?qn(q)+" chỉ":"—")}
+      ${tile("calendar","Tích lũy",H.length+" lần")}
+    </div>${goldPL(val-cost,cost)}
+    <div class="gt-hh">${ic("clock","sm")}<span>Lịch sử tích lũy</span></div>
+    <div class="gt-l">${L.map(({a,i})=>{const s=goldShopOf(a), pq=a.qty||0;
+      return `<div class="gt-c"><div class="gt-d">${ic("calendar","sm")}<span>${a.buy?sdate(a.buy):"Lần mua "+(i+1)}</span></div>
+        <div class="gt-p">${logo(a)}<div><b>${esc(s?s.n:a.name)}</b><small class="muted">${s?esc(s.b):"không rõ nhà nào, giá lấy ở cột D"}</small></div></div>
+        ${pq&&a.cost?ln("cash","Giá gốc",vnd(a.cost/pq)+"/chỉ"):""}${ln("coins","Số lượng",pq?qn(pq)+" chỉ":"chưa ghi")}
+        ${a.cost?ln("chart","Tổng giá gốc",vnd(a.cost)):""}${ln("bank","Tổng giá hiện tại",vnd(a.value))}
+        ${goldPL(a.value-a.cost,a.cost,1)}</div>`;}).join("")}</div></div>`;
 }
 function vGold(C){
   const P=GSHOP.map(s=>({s,sell:goldLast(s.sell),buy:goldLast(s.buy)})).filter(p=>p.sell), W=(()=>{const r=[...MK].reverse().find(q=>worldChi(q));return r?worldChi(r):null;})();
@@ -3792,7 +3817,7 @@ if(IS_WEB){
 }else (async()=>{try{const c=window.claude&&await window.claude.use('mcp');if(c){mcp=c;loadSheet(false);}}catch(_){}})();
 // ---- Có gì mới + Cách dùng: bảng trượt lên từ nút ngôi sao; tự mở một lần khi có bản mới.
 // Mỗi lần đăng bản mới: tăng APP_VER (cùng số với cache trong src/web/sw.js) và thêm một dòng vào đầu CHANGES.
-const APP_VER=80, SEEN_KEY='thaptaisan.seen';
+const APP_VER=81, SEEN_KEY='thaptaisan.seen';
 // Báo bản mới (Kai 12/11/2026): website so APP_VER với version.json trên GitHub Pages (build.sh ghi); bản mới hơn thì hiện
 // "Có bản mới vXX — bấm để tải lại". Kiểm khi mở app, mỗi 15 phút và mỗi lần quay lại tab.
 let updShown=false;
@@ -3814,6 +3839,7 @@ if(IS_WEB){setTimeout(checkUpdate,4000);setInterval(()=>{if(!document.hidden)che
   window.addEventListener('focus',checkUpdate);window.addEventListener('online',checkUpdate);
   if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);}
 const CHANGES=[
+  [81,"29/11/2026",["Vàng 24K › <b>Vàng bạn đang có</b> làm lại theo kiểu app Tích chỉ: 4 ô tổng chi phí, giá trị hiện tại (kèm TB/chỉ), tổng số lượng, số lần tích lũy, thanh lãi/lỗ; dưới là <b>Lịch sử tích lũy</b> từng lần mua"]],
   [80,"29/11/2026",["Vàng 24K › <b>Vàng bạn đang có</b>: mỗi nhà một khối tổng (số chỉ, giá trị, vốn, lãi/lỗ) thêm <b>giá trung bình</b>, dưới là từng lần mua","Danh sách tài sản: vàng cùng nhà mua nhiều lần gộp thành <b>một dòng tổng</b>","Logo <b>Cake by VPBank</b> cho sổ Cake"]],
   [79,'19/11/2026',['Hiệu suất › Cổ phiếu: khối <b>Kịch bản phòng thủ</b> — về dưới trần 15%, bán khoảng một nửa / bán hết (tiền về ví, lãi/lỗ chốt, tầng còn bao nhiêu %, thanh khoản), gửi sổ bao lâu bù lỗ, chờ giá cân nhắc bán, giá cắt lỗ. Chỉ tính theo quy tắc bạn đặt, không phải lời khuyên mua bán','Sheet Giá CP có cột H <b>Giá cắt lỗ</b>: điền giá thì thước giá và biểu đồ có vạch đỏ, app báo khi chạm (email nhắc khi Apps Script được triển khai bản mới)']],
   [78,'19/11/2026',['Kai Café: số nổi bật thành chip màu — lãi/lỗ, biên, doanh thu so với phần năm đã qua, tiền còn lại so với công nợ, giá vốn % doanh thu, phần của bạn so với vốn góp','Ghi chú từ sheet (giá vốn 10.792.998…) đổi sang Tr và ẩn được khi bật ẩn số tiền']],
