@@ -1256,6 +1256,9 @@ function buildAssets(S,now){
     if(a.entitled)a.liq=false;
     a.brand=brandOf(a);
     return a;});
+  // Lịch sử ghi tổng các dòng cùng tên (Apps Script cộng dồn từ 29/11/2026, vd vàng Huy Thanh mua nhiều lần): thay đổi 30 ngày của từng dòng = giá trị − phần cũ theo tỷ lệ giá trị hiện tại
+  const byName={};list.forEach(a=>(byName[a.name]=byName[a.name]||[]).push(a));
+  for(const g of Object.values(byName))if(g.length>1){const tot=sum(g,'value');for(const a of g)if(a.chgAuto){const old=histValue(a.name,30,now);a.chg30=a.value-old*(tot?a.value/tot:1/g.length);}}
   // Khoản cho vay đang mở (sheet Sổ nợ): tài sản phải thu, xếp T4 (Kai chọn: khó đòi), không tính thanh khoản và tài sản khả dụng
   LOANS.filter(l=>l.dir==='lend'&&l.left>0).forEach((l,i)=>list.push({id:'l'+i,name:l.who,note:l.note,type:'Cho vay',kind:'loan',value:l.left,cost:l.left,chg30:0,
     nw:true,tierSheet:4,autoTier:4,liq:false,receivable:true,loan:l,sub:'Cho vay'+(l.due?' · hạn '+fmtD(flexCalc(0,0,l.due,0).start):'')+(l.paid>0?' · đã thu '+tr(l.paid):''),
