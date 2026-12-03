@@ -950,6 +950,8 @@ table.gm td.gm-best{background:rgba(79,216,138,.08)!important;box-shadow:inset 0
 .gt-l{display:grid;gap:10px}
 .gt-c{background:rgba(255,255,255,.03);border:1px solid rgba(170,190,225,.14);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font-size:13px;min-width:0}
 .gt-d{display:flex;align-items:center;gap:6px;font-weight:700}
+.card-h .aside:has(.lnk){margin-left:auto}
+.cbtn.lnk{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .gt-inv{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(170,190,225,.28);background:rgba(255,255,255,.05);color:var(--ink);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
 .gt-inv:hover,.gt-inv:focus-visible{border-color:var(--accent);color:var(--accent)}
 .gt-p{display:flex;align-items:center;gap:10px}
@@ -2881,6 +2883,8 @@ function mkTips(C){
 // ---- Vàng 24K (Kai 12/11/2026: rất quan tâm nhẫn Kim Gia Bảo của Bảo Tín Mạnh Hải và vàng 24K Huy Thanh). Cột sheet Thị trường: G/H = KGB mua/bán, K/L = Huy Thanh mua/bán (đ/chỉ)
 const GSHOP=[{k:'kgb',n:'Kim Gia Bảo 24K',b:'Bảo Tín Mạnh Hải',buy:6,sell:7,col:'var(--c2)'},{k:'ht',n:'Huy Thanh 24K',b:'Huy Thanh',buy:10,sell:11,col:'var(--c1)'}];
 // vàng đang có ở sheet Tài sản: loại Vàng, tên (hoặc cột Mã) có "Kim Gia Bảo"/"Bảo Tín"/"BTMH"/"KGB" hoặc "Huy Thanh"/"HT"; cột Số lượng = số chỉ
+// Kai 03/12/2026: trang tổng hợp hóa đơn điện tử Huy Thanh (EasyInvoice) → icon góc thẻ Vàng bạn đang có
+const INV_ALL='https://0101892596hd.easyinvoice.com.vn/Invoice/Index#';
 // link hóa đơn (chỉ https) trong ghi chú
 function invoiceOf(s){const m=String(s||'').match(/https:\/\/[^\s"'<>]+/);return m?m[0]:'';}
 function goldShopOf(a){const t=(a.name||'')+' '+(a.sym||'');return /kim gia bảo|bảo tín|btmh|\bkgb\b/i.test(t)?GSHOP[0]:/huy thanh|\bht\b/i.test(t)?GSHOP[1]:null;}
@@ -2995,7 +2999,7 @@ function vGold(C){
       </div></div></section>
   ${card('Giá 24K hai nhà theo ngày','chart',goldChart()+goldPremium(),'Tr/chỉ','sky')}
   ${card('Mua ở đâu, bán ở đâu','target',goldMatrix())}
-  ${card('Vàng bạn đang có','wallet',goldHold(C))}
+  ${card('Vàng bạn đang có','wallet',goldHold(C),`<a class="cbtn lnk" href="${INV_ALL}" target="_blank" rel="noopener noreferrer" title="Tra cứu tất cả hóa đơn Huy Thanh" aria-label="Tra cứu tất cả hóa đơn Huy Thanh">${ic('receipt','sm')}</a>`,'')}
   ${mkGoldCard()}
   ${srcStrip([['btmh','Bảo Tín Mạnh Hải'],['kgb','Kim Gia Bảo'],['ht','Huy Thanh'],['sjc','SJC'],['vcb','Vietcombank']])}
   <p class="note" style="text-align:center">Nguồn: Bảo Tín Mạnh Hải, Huy Thanh (miền Bắc), cập nhật mỗi giờ 7h–22h. Không phải tư vấn đầu tư.</p>`;
@@ -3827,7 +3831,7 @@ if(IS_WEB){
 }else (async()=>{try{const c=window.claude&&await window.claude.use('mcp');if(c){mcp=c;loadSheet(false);}}catch(_){}})();
 // ---- Có gì mới + Cách dùng: bảng trượt lên từ nút ngôi sao; tự mở một lần khi có bản mới.
 // Mỗi lần đăng bản mới: tăng APP_VER (cùng số với cache trong src/web/sw.js) và thêm một dòng vào đầu CHANGES.
-const APP_VER=82, SEEN_KEY='thaptaisan.seen';
+const APP_VER=83, SEEN_KEY='thaptaisan.seen';
 // Báo bản mới (Kai 12/11/2026): website so APP_VER với version.json trên GitHub Pages (build.sh ghi); bản mới hơn thì hiện
 // "Có bản mới vXX — bấm để tải lại". Kiểm khi mở app, mỗi 15 phút và mỗi lần quay lại tab.
 let updShown=false;
@@ -3849,6 +3853,7 @@ if(IS_WEB){setTimeout(checkUpdate,4000);setInterval(()=>{if(!document.hidden)che
   window.addEventListener('focus',checkUpdate);window.addEventListener('online',checkUpdate);
   if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);}
 const CHANGES=[
+  [83,"03/12/2026",["Vàng bạn đang có: icon <b>hóa đơn</b> ở góc thẻ mở trang tra cứu tất cả hóa đơn Huy Thanh"]],
   [82,"03/12/2026",["Vàng 24K › Lịch sử tích lũy: mỗi lần mua có nút <b>Hóa đơn</b> ở góc phải (link ghi ở cột Ghi chú sheet Tài sản)"]],
   [81,"29/11/2026",["Vàng 24K › <b>Vàng bạn đang có</b> làm lại theo kiểu app Tích chỉ: 4 ô tổng chi phí, giá trị hiện tại (kèm TB/chỉ), tổng số lượng, số lần tích lũy, thanh lãi/lỗ; dưới là <b>Lịch sử tích lũy</b> từng lần mua"]],
   [80,"29/11/2026",["Vàng 24K › <b>Vàng bạn đang có</b>: mỗi nhà một khối tổng (số chỉ, giá trị, vốn, lãi/lỗ) thêm <b>giá trung bình</b>, dưới là từng lần mua","Danh sách tài sản: vàng cùng nhà mua nhiều lần gộp thành <b>một dòng tổng</b>","Logo <b>Cake by VPBank</b> cho sổ Cake"]],
