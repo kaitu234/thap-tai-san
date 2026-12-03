@@ -950,6 +950,8 @@ table.gm td.gm-best{background:rgba(79,216,138,.08)!important;box-shadow:inset 0
 .gt-l{display:grid;gap:10px}
 .gt-c{background:rgba(255,255,255,.03);border:1px solid rgba(170,190,225,.14);border-radius:10px;padding:10px 12px;display:grid;gap:6px;font-size:13px;min-width:0}
 .gt-d{display:flex;align-items:center;gap:6px;font-weight:700}
+.gt-inv{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(170,190,225,.28);background:rgba(255,255,255,.05);color:var(--ink);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.gt-inv:hover,.gt-inv:focus-visible{border-color:var(--accent);color:var(--accent)}
 .gt-p{display:flex;align-items:center;gap:10px}
 .gt-p .logo{width:30px;height:30px;border-radius:7px}
 .gt-p>div{display:grid;min-width:0}
@@ -1236,6 +1238,8 @@ function buildAssets(S,now){
     const isSav=r.rate>0&&r.start>0&&r.term>0, isFlex=r.rate>0&&r.start>0&&!(r.term>0), ti=typeInfo(r.type);
     const a={id:'r'+i,name:r.name,note:r.note||'',type:r.type,kind:kindOf(r,isSav,isFlex),value:r.value||0,cost:r.cost||0,chg30:r.chg30||0,
       nw:r.nw!=='Không',tierSheet:parseTier(r.tier),autoTier:ti.tier,liq:ti.liq,sym:r.sym||'',qty:r.qty||0,buy:r.buy||0,dep:r.dep||0};
+    // Kai 03/12/2026: link hóa đơn ghi ở cột K Ghi chú ("Hóa đơn: https://…") → nút Hóa đơn; dòng phụ bỏ link
+    const iv=invoiceOf(a.note);if(iv){a.inv=iv;a.note=a.note.replace(/(hóa|hoá)\s*đơn\s*:?\s*/i,'').replace(iv,'').replace(/^[\s·:;,-]+|[\s·:;,-]+$/g,'');}
     a.sub=a.note||r.type;
     if(isSav){const c=savCalc({principal:r.value,rate:r.rate*100,start:serialISO(r.start),term:r.term},now);
       Object.assign(a,{value:c.value,cost:r.value,chg30:c.last30,rate:r.rate*100,daysLeft:c.daysLeft,sv:c,principal:r.value,
@@ -1444,6 +1448,7 @@ const ICONS={
   up:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
   down:'<path d="m3 7 6 6 4-4 8 8"/><path d="M14 17h7v-7"/>',
   calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  receipt:'<path d="M5 3h14v18l-2.5-1.6L14 21l-2-1.6L10 21l-2.5-1.6L5 21z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   rocket:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
   laptop:'<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
@@ -2876,6 +2881,8 @@ function mkTips(C){
 // ---- Vàng 24K (Kai 12/11/2026: rất quan tâm nhẫn Kim Gia Bảo của Bảo Tín Mạnh Hải và vàng 24K Huy Thanh). Cột sheet Thị trường: G/H = KGB mua/bán, K/L = Huy Thanh mua/bán (đ/chỉ)
 const GSHOP=[{k:'kgb',n:'Kim Gia Bảo 24K',b:'Bảo Tín Mạnh Hải',buy:6,sell:7,col:'var(--c2)'},{k:'ht',n:'Huy Thanh 24K',b:'Huy Thanh',buy:10,sell:11,col:'var(--c1)'}];
 // vàng đang có ở sheet Tài sản: loại Vàng, tên (hoặc cột Mã) có "Kim Gia Bảo"/"Bảo Tín"/"BTMH"/"KGB" hoặc "Huy Thanh"/"HT"; cột Số lượng = số chỉ
+// link hóa đơn (chỉ https) trong ghi chú
+function invoiceOf(s){const m=String(s||'').match(/https:\/\/[^\s"'<>]+/);return m?m[0]:'';}
 function goldShopOf(a){const t=(a.name||'')+' '+(a.sym||'');return /kim gia bảo|bảo tín|btmh|\bkgb\b/i.test(t)?GSHOP[0]:/huy thanh|\bht\b/i.test(t)?GSHOP[1]:null;}
 // gom vàng theo nhà: mỗi lần mua là một dòng ở sheet Tài sản; B = [{k, s, P: các lần mua}]
 function goldBuckets(list){const B=[];for(const a of list){const s=a.kind==='gold'?goldShopOf(a):null, k=s?s.k:a.id, b=B.find(x=>x.k===k);b?b.P.push(a):B.push({k,s,P:[a]});}return B;}
@@ -2969,7 +2976,7 @@ function goldHold(C){
     </div>${goldPL(val-cost,cost)}
     <div class="gt-hh">${ic("clock","sm")}<span>Lịch sử tích lũy</span></div>
     <div class="gt-l">${L.map(({a,i})=>{const s=goldShopOf(a), pq=a.qty||0;
-      return `<div class="gt-c"><div class="gt-d">${ic("calendar","sm")}<span>${a.buy?sdate(a.buy):"Lần mua "+(i+1)}</span></div>
+      return `<div class="gt-c"><div class="gt-d">${ic("calendar","sm")}<span>${a.buy?sdate(a.buy):"Lần mua "+(i+1)}</span>${a.inv?`<a class="gt-inv" href="${esc(a.inv)}" target="_blank" rel="noopener noreferrer">${ic("receipt","sm")}Hóa đơn</a>`:""}</div>
         <div class="gt-p">${logo(a)}<div><b>${esc(s?s.n:a.name)}</b><small class="muted">${s?esc(s.b):"không rõ nhà nào, giá lấy ở cột D"}</small></div></div>
         ${pq&&a.cost?ln("cash","Giá gốc",vnd(a.cost/pq)+"/chỉ"):""}${ln("coins","Số lượng",pq?qn(pq)+" chỉ":"chưa ghi")}
         ${a.cost?ln("chart","Tổng giá gốc",vnd(a.cost)):""}${ln("bank","Tổng giá hiện tại",vnd(a.value))}
@@ -3820,7 +3827,7 @@ if(IS_WEB){
 }else (async()=>{try{const c=window.claude&&await window.claude.use('mcp');if(c){mcp=c;loadSheet(false);}}catch(_){}})();
 // ---- Có gì mới + Cách dùng: bảng trượt lên từ nút ngôi sao; tự mở một lần khi có bản mới.
 // Mỗi lần đăng bản mới: tăng APP_VER (cùng số với cache trong src/web/sw.js) và thêm một dòng vào đầu CHANGES.
-const APP_VER=81, SEEN_KEY='thaptaisan.seen';
+const APP_VER=82, SEEN_KEY='thaptaisan.seen';
 // Báo bản mới (Kai 12/11/2026): website so APP_VER với version.json trên GitHub Pages (build.sh ghi); bản mới hơn thì hiện
 // "Có bản mới vXX — bấm để tải lại". Kiểm khi mở app, mỗi 15 phút và mỗi lần quay lại tab.
 let updShown=false;
@@ -3842,6 +3849,7 @@ if(IS_WEB){setTimeout(checkUpdate,4000);setInterval(()=>{if(!document.hidden)che
   window.addEventListener('focus',checkUpdate);window.addEventListener('online',checkUpdate);
   if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);}
 const CHANGES=[
+  [82,"03/12/2026",["Vàng 24K › Lịch sử tích lũy: mỗi lần mua có nút <b>Hóa đơn</b> ở góc phải (link ghi ở cột Ghi chú sheet Tài sản)"]],
   [81,"29/11/2026",["Vàng 24K › <b>Vàng bạn đang có</b> làm lại theo kiểu app Tích chỉ: 4 ô tổng chi phí, giá trị hiện tại (kèm TB/chỉ), tổng số lượng, số lần tích lũy, thanh lãi/lỗ; dưới là <b>Lịch sử tích lũy</b> từng lần mua"]],
   [80,"29/11/2026",["Vàng 24K › <b>Vàng bạn đang có</b>: mỗi nhà một khối tổng (số chỉ, giá trị, vốn, lãi/lỗ) thêm <b>giá trung bình</b>, dưới là từng lần mua","Danh sách tài sản: vàng cùng nhà mua nhiều lần gộp thành <b>một dòng tổng</b>","Logo <b>Cake by VPBank</b> cho sổ Cake"]],
   [79,'19/11/2026',['Hiệu suất › Cổ phiếu: khối <b>Kịch bản phòng thủ</b> — về dưới trần 15%, bán khoảng một nửa / bán hết (tiền về ví, lãi/lỗ chốt, tầng còn bao nhiêu %, thanh khoản), gửi sổ bao lâu bù lỗ, chờ giá cân nhắc bán, giá cắt lỗ. Chỉ tính theo quy tắc bạn đặt, không phải lời khuyên mua bán','Sheet Giá CP có cột H <b>Giá cắt lỗ</b>: điền giá thì thước giá và biểu đồ có vạch đỏ, app báo khi chạm (email nhắc khi Apps Script được triển khai bản mới)']],
