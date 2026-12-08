@@ -965,6 +965,7 @@ table.gm td.gm-best{background:rgba(79,216,138,.08)!important;box-shadow:inset 0
 b.amt.o{color:var(--warn);background:var(--warn-soft);box-shadow:none}
 b.amt.rr{color:#fff;background:#C62B31;box-shadow:none}
 b.amt.y{color:#FFD166;background:rgba(255,209,102,.15);box-shadow:none}
+.chip.gold{color:#FFD166;background:rgba(255,209,102,.15)}
 b.amt.b{color:#7FB8FF;background:rgba(78,155,255,.17);box-shadow:none}
 b.amt.v{color:#C9AEFF;background:rgba(176,140,255,.17);box-shadow:none}
 .hero b.amt,.hgoal b.amt{font-size:inherit}
@@ -3320,6 +3321,7 @@ function assetRow(a){
   const p=a.cost>0?(a.value-a.cost)/a.cost:null;
   const chips=[];
   chips.push(`<span class="chip"><i class="tdot" style="background:${a.tier?tcol(a.tier):'var(--c0)'}"></i>${a.sim?'T'+a.tier:esc(tierName(a.tier))}</span>`);
+  if(a.kind==='gold')chips.push(`<span class="chip gold">${ic('gem','sm')}Vàng${goldShopOf(a)?' 24K':''}</span>`);   // Kai 09/12/2026: tài sản vàng có chip vàng
   if(a.chgAuto)chips.push(`<span class="chip ${a.chg30>=0?'up':'dn'}" title="Tính từ lịch sử chụp hằng ngày">30 ngày ${trs(a.chg30)}</span>`);
   if(a.kind==='durable')chips.push('<span class="chip">Khấu hao</span>');
   else if(a.sim)chips.push('<span class="chip info">Mô phỏng</span>');
@@ -3831,7 +3833,7 @@ if(IS_WEB){
 }else (async()=>{try{const c=window.claude&&await window.claude.use('mcp');if(c){mcp=c;loadSheet(false);}}catch(_){}})();
 // ---- Có gì mới + Cách dùng: bảng trượt lên từ nút ngôi sao; tự mở một lần khi có bản mới.
 // Mỗi lần đăng bản mới: tăng APP_VER (cùng số với cache trong src/web/sw.js) và thêm một dòng vào đầu CHANGES.
-const APP_VER=84, SEEN_KEY='thaptaisan.seen';
+const APP_VER=85, SEEN_KEY='thaptaisan.seen';
 // Báo bản mới (Kai 12/11/2026): website so APP_VER với version.json trên GitHub Pages (build.sh ghi); bản mới hơn thì hiện
 // "Có bản mới vXX — bấm để tải lại". Kiểm khi mở app, mỗi 15 phút và mỗi lần quay lại tab.
 let updShown=false;
@@ -3853,6 +3855,7 @@ if(IS_WEB){setTimeout(checkUpdate,4000);setInterval(()=>{if(!document.hidden)che
   window.addEventListener('focus',checkUpdate);window.addEventListener('online',checkUpdate);
   if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);}
 const CHANGES=[
+  [85,"09/12/2026",["Tài sản: dòng vàng có <b>chip Vàng 24K</b> màu vàng kèm icon"]],
   [84,"08/12/2026",["Tháp: <b>vàng</b> chuyển sang tầng Tăng trưởng (T3); mục tiêu mới Nền tảng 25% · Bảo toàn 45% · Tăng trưởng 25% · Tăng tốc 5%"]],
   [83,"03/12/2026",["Vàng bạn đang có: icon <b>hóa đơn</b> ở góc thẻ mở trang tra cứu tất cả hóa đơn Huy Thanh"]],
   [82,"03/12/2026",["Vàng 24K › Lịch sử tích lũy: mỗi lần mua có nút <b>Hóa đơn</b> ở góc phải (link ghi ở cột Ghi chú sheet Tài sản)"]],
