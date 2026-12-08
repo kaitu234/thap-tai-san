@@ -2859,14 +2859,14 @@ function mkYear(C){
 }
 // gợi ý theo quy tắc, nghiêng về an toàn (Kai từng lỗ cổ phiếu, coin)
 function mkTips(C){
-  const L=[], G=mkGold(), W=mkWorld(), cf=DATA.cfg, inf=FM.inf!=null?FM.inf:0.035, t2=C.rows.find(r=>r.id===2), gw=mkChg(15,30);
+  const L=[], G=mkGold(), W=mkWorld(), cf=DATA.cfg, inf=FM.inf!=null?FM.inf:0.035, t3=C.rows.find(r=>r.id===3), gw=mkChg(15,30);
   const add=(sev,icon,t,d)=>L.push({sev,icon,t,d});
   if(C.runway<C.targetM)add('warn','shield',`Ưu tiên quỹ dự phòng trước vàng hay chứng khoán`,`Tiền dùng được hiện đủ ${nf(C.runway,1)} tháng chi thiết yếu, mục tiêu ${C.targetM} tháng. Tiền dự phòng nên ở ví, sổ rút được; vàng mua bán mất phí, cổ phiếu có thể đang lỗ đúng lúc cần tiền.`);
   else add('good','shield',`Quỹ dự phòng đã đủ (${nf(C.runway,1)} tháng)`,`Phần tiền nhàn rỗi ngoài quỹ này mới nên tính tới vàng hoặc kênh khác.`);
   if(G.length){
     const b=[...G].sort((x,y)=>x.spread-y.spread)[0], sjc=G.find(x=>/miếng/.test(x.n)), ring=G.filter(x=>x.ring).sort((x,y)=>x.spread-y.spread)[0];
     add('info','gem',`Nếu mua vàng: ${esc(b.n)} (${esc(b.b)}) đang chênh mua – bán thấp nhất, ${pct(b.spread,1)}`,
-      `Vàng thuộc tầng Bảo toàn (T2) như sổ tiết kiệm${t2?`; T2 đang ${pct(t2.share,0)} tháp, mục tiêu ${t2.target}%${t2.share*100>t2.target?': T2 đã cao hơn mục tiêu, nên nếu mua vàng thì lấy từ phần định gửi sổ, đừng cộng thêm':''}`:''}. Mua rồi bán lại ngay là mất ${pct(b.spread,1)}, nên chỉ dùng tiền để yên được vài năm, mua chia nhiều lần thay vì một lần.`);
+      `Vàng thuộc tầng Tăng trưởng (T3) cùng cổ phiếu${t3?`; T3 đang ${pct(t3.share,0)} tháp, mục tiêu ${t3.target}%${t3.share*100>t3.target?': T3 đã cao hơn mục tiêu, nên tạm dừng mua thêm vàng hoặc cổ phiếu':''}`:''}. Mua rồi bán lại ngay là mất ${pct(b.spread,1)}, nên chỉ dùng tiền để yên được vài năm, mua chia nhiều lần thay vì một lần.`);
     const pm=W?Math.min(...G.map(x=>x.pay/W-1)):0;
     if(pm>0.05)add('warn','alert',`Vàng trong nước đang cao hơn thế giới ${pct(pm,0)}–${pct(Math.max(...G.map(x=>x.pay/W-1)),0)}`,`Nhẫn 24K${ring?' ('+esc(ring.b)+')':''} cao hơn ${ring?pct(ring.pay/W-1,1):'—'}${sjc?', vàng miếng '+pct(sjc.pay/W-1,1):''}. Khoảng chênh này có thể thu hẹp (nguồn cung tăng, chính sách thay đổi), khi đó giá trong nước giảm dù vàng thế giới đứng yên: mua lúc chênh cao là gánh thêm rủi ro đó.`);
     if(gw&&gw.rel>0.05)add('warn','up',`Vàng thế giới vừa tăng ${pct(gw.rel)} trong 30 ngày`,`Tránh mua đuổi một lần lớn; nếu đã định mua thì chia nhỏ.`);
@@ -3831,7 +3831,7 @@ if(IS_WEB){
 }else (async()=>{try{const c=window.claude&&await window.claude.use('mcp');if(c){mcp=c;loadSheet(false);}}catch(_){}})();
 // ---- Có gì mới + Cách dùng: bảng trượt lên từ nút ngôi sao; tự mở một lần khi có bản mới.
 // Mỗi lần đăng bản mới: tăng APP_VER (cùng số với cache trong src/web/sw.js) và thêm một dòng vào đầu CHANGES.
-const APP_VER=83, SEEN_KEY='thaptaisan.seen';
+const APP_VER=84, SEEN_KEY='thaptaisan.seen';
 // Báo bản mới (Kai 12/11/2026): website so APP_VER với version.json trên GitHub Pages (build.sh ghi); bản mới hơn thì hiện
 // "Có bản mới vXX — bấm để tải lại". Kiểm khi mở app, mỗi 15 phút và mỗi lần quay lại tab.
 let updShown=false;
@@ -3853,6 +3853,7 @@ if(IS_WEB){setTimeout(checkUpdate,4000);setInterval(()=>{if(!document.hidden)che
   window.addEventListener('focus',checkUpdate);window.addEventListener('online',checkUpdate);
   if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);}
 const CHANGES=[
+  [84,"08/12/2026",["Tháp: <b>vàng</b> chuyển sang tầng Tăng trưởng (T3); mục tiêu mới Nền tảng 25% · Bảo toàn 45% · Tăng trưởng 25% · Tăng tốc 5%"]],
   [83,"03/12/2026",["Vàng bạn đang có: icon <b>hóa đơn</b> ở góc thẻ mở trang tra cứu tất cả hóa đơn Huy Thanh"]],
   [82,"03/12/2026",["Vàng 24K › Lịch sử tích lũy: mỗi lần mua có nút <b>Hóa đơn</b> ở góc phải (link ghi ở cột Ghi chú sheet Tài sản)"]],
   [81,"29/11/2026",["Vàng 24K › <b>Vàng bạn đang có</b> làm lại theo kiểu app Tích chỉ: 4 ô tổng chi phí, giá trị hiện tại (kèm TB/chỉ), tổng số lượng, số lần tích lũy, thanh lãi/lỗ; dưới là <b>Lịch sử tích lũy</b> từng lần mua"]],
